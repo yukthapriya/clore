@@ -1,201 +1,105 @@
-# Cloré — AI Personal Stylist 
+# Cloré — AI Personal Stylist
 
-> A mobile-first web app that acts as your personal stylist — AI-powered outfit suggestions, wardrobe management, shopping compatibility checks, and virtual try-on, all running from your local machine.
+> Outfits from the clothes you already own, an honest "should I buy it?" check, and virtual try-on. Free, private, no account.
+
+**Live app → https://yukthapriya.github.io/clore/**
+
+Cloré is an installable web app (PWA) that works on phone and desktop. Your wardrobe, looks and history are stored privately in your browser. Nothing goes to a Cloré server, because the app doesn't need one.
+
 ---
 
-## What It Does
+## Features
 
-**Home** — Dashboard showing wardrobe stats, a daily "What should I wear today?" prompt, and quick actions to navigate the app.
+| | |
+|---|---|
+| **Today's look** | Each morning the home screen puts a complete outfit together from your wardrobe. It adapts to the live forecast (Open-Meteo) and to whether it's a workday or a weekend. One tap logs it as worn. |
+| **Style me** | Pick an occasion (casual, work, date, outdoors, night out, travel) and a mood (classic, minimalist, bold, playful, cozy, sharp) and get three complete looks with a stylist tip and a colour story. Save the ones you like. |
+| **Wardrobe** | Add pieces with your camera or by upload. Photos are auto-tagged: AI vision when it's available, otherwise colour extraction on the device. You can search, filter, sort by most/least worn or cost-per-wear, edit, delete and log wears. |
+| **Should I buy it?** | Describe a piece or add a product photo. You get a 0–100 score, a verdict, the pieces it pairs with, how many new outfits it unlocks, the gap it fills, and a warning about near-duplicates. If you buy it, one tap adds it to your wardrobe. |
+| **Virtual try-on** | Upload a full-body photo and try on any wardrobe piece. It uses the open-source [IDM-VTON](https://huggingface.co/spaces/yisol/IDM-VTON) model, called **straight from the browser** with no server to run. Results are saved to Looks. |
+| **Looks & history** | Saved outfits, a day-by-day wear log, and a try-on gallery. |
+| **Settings** | Optional Groq key (AI stylist), optional Hugging Face token (more try-on quota), weather location and °C/°F, JSON backup/restore, reset. |
 
-**Wardrobe** — Digital closet seeded with 12 sample items (tops, bottoms, outerwear, shoes, dresses), each tagged with category, colors, style, and season. Tracks last worn dates and times worn.
+### Two stylist engines
 
-**Style Me** — Pick an occasion (Casual, Work, Date Night, Outdoors, Night Out) and a mood (Minimalist, Bold, Classic, Playful, Cozy, Sharp), then get 3 AI-generated outfit combinations built from your actual wardrobe items. Each outfit includes a creative name, vibe description, stylist tip, and color story. Save favourites with the heart button.
-
-**Should I Buy It?** — Describe any clothing item you're considering. Get a 0–100 compatibility score, a verdict (Great Buy / Good Addition / Situational / Already Covered / Style Clash), which wardrobe items it pairs with, how many new outfits it unlocks, what wardrobe gap it fills, and any style cautions.
-
-**Virtual Try-On** — Upload a full-body photo of yourself, then select any garment from your wardrobe or upload a new one. A local Python ML server composites the garment onto your photo using the IDM-VTON diffusion model. Runs entirely on your machine — no paid API needed.
+* **Cloré engine (built-in, always on).** A deterministic, rule-based stylist (`src/lib/stylist.js`). It scores combinations on colour harmony, formality for the occasion, season against the forecast, mood, and wear rotation. It works offline with no key, so the app is fully usable straight away.
+* **AI stylist (optional).** Uses Groq (`llama-3.3-70b-versatile` for text, `llama-4-scout` for vision). It turns on when the user adds their own free key in Settings (the key stays in their browser), or when the app runs behind the optional server with `GROQ_API_KEY` set. If an AI call fails, the app falls back to the Cloré engine.
 
 ---
 
 ## Architecture
+
 ```
-Browser (React/Vite :5173)
-    │
-    ├── Groq API (cloud) ← outfit suggestions + shopping analysis
-    │
-    └── Node.js server (:3001) ← CORS proxy for try-on
-            │
-            └── Python Flask server (:3002) ← IDM-VTON inference
+Browser (React + Vite PWA)
+ ├─ IndexedDB ............ wardrobe, looks, wear log, try-ons, settings
+ ├─ Open-Meteo ........... weather + city geocoding (no key)
+ ├─ Groq API ............. AI stylist + photo auto-tagging (user's own key)  ─┐ optional
+ ├─ /api/ai .............. same, via server.js with a shared key              ─┘
+ └─ Hugging Face Space ... IDM-VTON try-on via @gradio/client
 ```
 
-**Why two servers for try-on?** The Node server (`server.js`) handles CORS and acts as a lightweight proxy. The Python server does the actual ML work — IDM-VTON requires PIL and `gradio_client`, which only exist in Python.
-
-**Two Python servers:**
-- `vton_server.py` — primary server using `gradio_client` to call `yisol/IDM-VTON` on Hugging Face. Runs 30 denoising steps at seed 42.
-- `tryon_server.py` — REST fallback that tries three HF Spaces in sequence (`represents-virtual-try-on`, `fakezeta-i2vton`, `yisol-idm-vton`) via direct HTTP upload and SSE event polling. Falls through to the next space on any failure.
-
----
-
-## Tech Stack
-
-### Frontend
-
-| Technology | Version | Purpose |
-|---|---|---|
-| React | 18.2 | UI framework |
-| Vite | 5.1 | Dev server and bundler |
-| React Router | 6.22 | 4-tab client-side routing |
-| Tailwind CSS | 4.0 | Utility styling |
-| Lucide React | 0.577 | Icons |
-
-### Backend
-
-| Technology | Purpose |
-|---|---|
-| Node.js + Express | Proxy on :3001, forwards `/api/tryon` to Python :3002 |
-| Python + Flask | ML inference server on :3002 |
-| flask-cors | Cross-origin support for the Python server |
-
-### AI & ML
-
-| Technology | What It Does |
-|---|---|
-| **Groq API** (`llama-3.3-70b-versatile`) | Powers outfit generation and shopping analysis. Called directly from the browser — no backend needed. The full wardrobe is serialised to JSON and injected as context on every request so the LLM picks combinations using exact item names. |
-| **IDM-VTON** via `gradio_client` | State-of-the-art diffusion-based virtual try-on model hosted at `yisol/IDM-VTON` on Hugging Face. Takes a person image + garment image, runs 30 denoising steps at seed 42, returns the garment composited onto the person. |
-| **HF Spaces REST fallback** | `tryon_server.py` uploads images to 3 Gradio Spaces via `/upload`, calls `/call/{endpoint}`, then polls the SSE stream for the result image. Falls through to the next space on failure. |
-
----
-
-## How the AI Prompts Work
-
-**Outfit generation** — the wardrobe is serialised as a JSON array of `{id, name, category, colors, style, season}` objects and injected directly into the Groq prompt. The model is instructed to return only a raw JSON array of 3 outfit objects with fields: `name`, `items` (exact wardrobe item names), `vibe`, `tip`, `colorStory`. Parsed directly — no post-processing needed.
-
-**Shopping analysis** — the same wardrobe JSON is passed alongside the new item description. The model returns a single JSON object with `score`, `verdict`, `pairsWell`, `whyItWorks`, `gaps`, `caution`, and `outfitCount`. The `pairsWell` array contains exact wardrobe item names, which the frontend fuzzy-matches to look up and display the actual wardrobe photos.
-
-**Virtual try-on image pipeline** — images are converted to base64 in the browser via `FileReader`. The Python server decodes them with PIL, saves to `/tmp/person.jpg` and `/tmp/garment.jpg`, passes the paths to the IDM-VTON Gradio client, then re-encodes the result as a base64 JPEG and returns it to the frontend.
-
----
-
-## Project Structure
 ```
-clore/
-├── src/
-│   ├── App.jsx               # Root — routing, global state (wardrobe, saved outfits,
-│   │                         # API key), bottom nav, TryOnPage modal overlay
-│   │                         # Contains the 12-item seed wardrobe with Unsplash images
-│   └── pages/
-│       ├── HomePage.jsx      # Time-based greeting, wardrobe stats cards, quick actions,
-│       │                     # recent item grid, Groq API key modal (localStorage)
-│       ├── OnboardingPage.jsx # 3-step flow: intro → wardrobe preview → API key input
-│       ├── OutfitsPage.jsx   # Occasion + mood selectors → Groq → 3 outfit cards
-│       │                     # OutfitCard: item photo strip, heart save, stylist tip block
-│       ├── ShoppingPage.jsx  # Text description → Groq → score ring, verdict badge,
-│       │                     # paired item photos, gap/caution callouts
-│       └── TryOnPage.jsx     # Full-screen modal — avatar upload + wardrobe garment grid
-│                             # → POST to :3002 → result image, loading message cycling
-├── server.js                 # Express proxy :3001 → forwards all try-on POST to :3002
-├── vton_server.py            # Primary Python server — gradio_client → yisol/IDM-VTON
-├── tryon_server.py           # Fallback Python server — REST polling across 3 HF Spaces
-├── local_tryon.py            # Standalone local try-on script (non-server)
-├── index.html                # Google Fonts: Playfair Display + DM Sans + DM Mono
-├── package.json              # express, cors, react, react-router-dom, lucide-react
-├── vite.config.js
-├── tailwind.config.js
-└── .env                      # VITE_GROQ_KEY — never committed
+src/
+├── App.jsx                 routes, sidebar (desktop) + bottom nav (mobile)
+├── lib/
+│   ├── store.jsx           state + IndexedDB persistence, export/import, v1 migration
+│   ├── stylist.js          built-in outfit + purchase engine
+│   ├── ai.js               Groq client, server detection, graceful fallback
+│   ├── tryon.js            in-browser IDM-VTON (or server worker if present)
+│   ├── colors.js           colour palette, harmony rules, dominant-colour extraction
+│   ├── weather.js          Open-Meteo forecast + geocoding
+│   ├── hooks.js, format.js, image.js, seed.js
+├── components/             ui.jsx (Sheet, OutfitCard, ScoreRing…), ItemEditor.jsx
+└── pages/                  Home, Wardrobe, Style, Looks, Shopping, TryOn, Settings, Onboarding
+server.js                   optional Node server: /api/ai, /api/tryon, static hosting
+vton_server.py              optional self-hosted try-on worker (gradio_client → IDM-VTON)
 ```
 
 ---
 
-## Getting Started
+## Run locally
 
-### Prerequisites
-
-- Node.js 18+
-- Python 3.11+
-- Free Groq API key from [console.groq.com](https://console.groq.com)
-
-### 1. Clone and install
 ```bash
 git clone https://github.com/yukthapriya/clore.git
 cd clore
 npm install
-pip install flask flask-cors pillow gradio-client
+npm run dev          # http://localhost:5173
 ```
 
-### 2. Add your Groq key
+That's everything you need. To try the optional server (shared AI key, production build):
+
 ```bash
-echo "VITE_GROQ_KEY=gsk_your_key_here" > .env
+npm run build
+GROQ_API_KEY=gsk_... npm start      # http://localhost:3001
 ```
 
-You can also add the key inside the app via the key icon on the Home screen after launch.
+`npm run lint` runs ESLint.
 
-### 3. Start all three processes
-```bash
-# Terminal 1 — React frontend
-npm run dev
+## Deploy
 
-# Terminal 2 — Node proxy server  
-node server.js
+**GitHub Pages (default).** `.github/workflows/deploy.yml` lints, builds with `BASE_PATH=/clore/`, and publishes `dist/` to the `gh-pages` branch on every push to `main`. In *Settings → Pages*, the source should be **Deploy from a branch → `gh-pages` / root**. Deep links work through a generated `404.html` redirect.
 
-# Terminal 3 — Python ML server
-python vton_server.py
-```
+**Render / any Node host.** `render.yaml` defines a single web service (`npm ci && npm run build`, then `npm start`). Set `GROQ_API_KEY` to give every visitor the AI stylist. It's rate-limited per IP; `AI_RATE_LIMIT_PER_HOUR` defaults to 40.
 
-Open `http://localhost:5173`.
-
-Outfit suggestions and shopping analysis work immediately. Virtual try-on requires all three servers running and takes **1–3 minutes** per render depending on Hugging Face queue load.
-
-> **No Groq key?** You can skip it during onboarding. The wardrobe and virtual try-on work fully without it — only the AI features require the key.
+**Self-hosted try-on worker (optional).** Run `pip install -r requirements.txt && python vton_server.py`, then set `PYTHON_TRYON_URL` on the Node server. The app sends try-ons there instead of calling Hugging Face from the browser.
 
 ---
 
-## Deploy on Render
+## Privacy
 
-This repo includes a Render Blueprint at `/home/runner/work/clore/clore/render.yaml`.
-
-### Services created
-- `clore-web` (Node web service): builds the Vite app, serves `dist`, and proxies `/api/tryon`
-- `clore-tryon` (Python private service): runs `vton_server.py`
-
-### Deploy steps
-1. Push this repository to GitHub.
-2. In Render, choose **New + → Blueprint** and select this repo.
-3. Render reads `render.yaml` and creates both services.
-4. After first deploy, open `clore-web` URL.
-
-### Environment variables
-- Set `VITE_GROQ_KEY` on `clore-web` if you want outfit/shopping AI enabled.
-- `PYTHON_TRYON_URL` is wired automatically from `clore-web` to the private Python service via Blueprint.
-
----
-
-## Design Decisions
-
-**Groq over OpenAI** — near-instant LLM responses on a generous free tier. The API is called directly from the browser so no AI backend is needed at all.
-
-**Local try-on over a paid API** — IDM-VTON on Hugging Face is completely free. The tradeoff is a 1–3 minute generation time and the requirement to run a Python server locally. The fallback REST server handles cases where the primary Gradio space is overloaded or sleeping.
-
-**Seed wardrobe on first launch** — 12 pre-loaded items with real Unsplash photos mean outfit generation works immediately, with no upload required to see the app's value.
-
-**API key stored locally** — the Groq key lives in `localStorage` only and is never sent to any backend. Onboarding explains this and lets users skip the key entirely.
-
----
+* All your data lives in your browser's IndexedDB. Export a backup from Settings to move it between devices.
+* API keys are stored only in your browser. They are sent only to the provider they belong to, and they are never included in exports.
+* Try-on photos are sent to the public IDM-VTON Space on Hugging Face for processing.
 
 ## Roadmap
 
-- [ ] Camera upload → AI auto-tagging (Google Vision / CLIP)
-- [ ] Supabase integration — persistent wardrobe, user auth, cloud image storage
-- [ ] OpenWeatherMap API for weather-aware daily outfit suggestions
-- [ ] Product URL scraping for shopping mode (paste a link, not just a description)
-- [ ] Wardrobe analytics — cost-per-wear tracking, wear frequency heatmap
-- [ ] Save and share virtual try-on results
+- [ ] Optional cloud sync (Supabase) across devices
+- [ ] Paste a product URL in "Should I buy it?"
+- [ ] Packing lists for trips from the forecast at the destination
+- [ ] Calendar heatmap and wardrobe analytics
 
 ---
 
-## Author
-
-**Yuktha Priya** — [github.com/yukthapriya](https://github.com/yukthapriya)
-
----
+**Yuktha Priya** · [github.com/yukthapriya](https://github.com/yukthapriya)
 
 *Cloré — dress like the main character.*

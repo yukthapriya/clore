@@ -1,22 +1,14 @@
 services:
   - type: web
-    name: clore-web
+    name: clore
     runtime: node
     plan: free
     buildCommand: npm ci && npm run build
-    startCommand: node server.js
+    startCommand: npm start
+    healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
         value: 20
-      - key: PYTHON_TRYON_URL
-        fromService:
-          type: pserv
-          name: clore-tryon
-          property: hostport
-
-  - type: pserv
-    name: clore-tryon
-    runtime: python
-    plan: free
-    buildCommand: pip install -r requirements.txt
-    startCommand: python vton_server.py
+      # Optional: share an AI stylist with all visitors (rate-limited per IP).
+      - key: GROQ_API_KEY
+        sync: false

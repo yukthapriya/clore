@@ -81,4 +81,5 @@ def tryon():
 
 if __name__ == '__main__':
     print('✅ VTON server on http://localhost:3002')
-    app.run(host='0.0.0.0', port=3002, debug=False)
+    import os
+    app.run(host='0.0.0.0', port=int(os.environ.get('PORT', 3002)), debug=False)

@@ -1,75 +1,69 @@
 import React, { useState } from 'react'
-import { ChevronRight, Key, Eye, EyeOff } from 'lucide-react'
+import { ChevronRight, Sparkles, ShoppingBag, Wand2, Shirt, Lock } from 'lucide-react'
+import { useStore } from '../lib/store.jsx'
+import { seedWardrobe } from '../lib/seed.js'
+import { ItemImage } from '../components/ui.jsx'
 
-export default function OnboardingPage({ onComplete }) {
+const FEATURES = [
+  { icon: Shirt, title: 'Your closet, digitised', text: 'Snap a photo — colours and details are tagged for you.' },
+  { icon: Sparkles, title: 'Outfits for today', text: 'Complete looks from what you own, tuned to the weather and the occasion.' },
+  { icon: ShoppingBag, title: 'Should I buy it?', text: 'Score any piece against your wardrobe before you check out.' },
+  { icon: Wand2, title: 'Virtual try-on', text: 'See a piece on you with an open-source diffusion model.' },
+]
+
+export default function OnboardingPage() {
+  const { updateSettings, wardrobe, clearWardrobe } = useStore()
   const [step, setStep] = useState(0)
-  const [apiKey, setApiKey] = useState('')
-  const [showKey, setShowKey] = useState(false)
+  const [name, setName] = useState('')
+  const preview = (wardrobe.length ? wardrobe : seedWardrobe()).slice(0, 6)
 
-  const steps = [
-    { title: 'Meet Cloré.', subtitle: 'Your AI-powered personal stylist that knows your wardrobe inside out.', cta: 'Get Started' },
-    { title: 'Your digital closet.', subtitle: "We've pre-loaded a sample wardrobe so you can explore right away.", description: 'Add your own clothes with the camera, and AI will tag everything automatically.', cta: 'Nice, continue' },
-    { title: 'Add your Claude API key', subtitle: 'Cloré uses Claude AI for styling advice and outfit suggestions.', description: 'Your key is stored locally in your browser only. Get a free key at console.anthropic.com', cta: 'Enter the app', hasInput: true },
-  ]
-
-  const current = steps[step]
-
-  const illustrations = [
-    <div key="0" style={{ position: 'relative', width: 200, height: 200, margin: '0 auto' }}>
-      <div style={{ width: 200, height: 200, borderRadius: '50%', background: 'linear-gradient(135deg, #1A1A1A 0%, #8B7355 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <span style={{ fontFamily: 'Georgia, serif', fontSize: 72, color: '#F7F4EF', fontStyle: 'italic' }}>D</span>
-      </div>
-    </div>,
-    <div key="1" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, maxWidth: 240, margin: '0 auto' }}>
-      {[
-        'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=200&q=80',
-        'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=200&q=80',
-        'https://images.unsplash.com/photo-1551028719-00167b16eac5?w=200&q=80',
-        'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=200&q=80',
-        'https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=200&q=80',
-        'https://images.unsplash.com/photo-1542272454315-4c01d7abdf4a?w=200&q=80',
-      ].map((url, i) => (
-        <div key={i} style={{ aspectRatio: '1', borderRadius: 12, overflow: 'hidden' }}>
-          <img src={url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-        </div>
-      ))}
-    </div>,
-    <div key="2" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
-      <div style={{ width: 100, height: 100, borderRadius: '50%', background: 'rgba(139,115,85,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <Key size={40} style={{ color: '#8B7355' }} />
-      </div>
-    </div>
-  ]
+  const finish = (startEmpty) => {
+    if (startEmpty) clearWardrobe()
+    updateSettings({ onboarded: true, name: name.trim() })
+  }
 
   return (
-    <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', padding: '0 24px', background: '#F7F4EF' }}>
-      <div style={{ display: 'flex', gap: 6, padding: '60px 0 40px', justifyContent: 'center' }}>
-        {steps.map((_, i) => (
-          <div key={i} style={{ width: i === step ? 24 : 6, height: 6, borderRadius: 3, background: i <= step ? '#1A1A1A' : 'rgba(26,26,26,0.15)', transition: 'all 0.3s' }} />
-        ))}
-      </div>
-      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px 0' }}>
-        {illustrations[step]}
-      </div>
-      <div style={{ paddingBottom: 48 }}>
-        <h1 style={{ fontFamily: 'Georgia, serif', fontSize: 36, fontWeight: 700, lineHeight: 1.1, marginBottom: 12, letterSpacing: '-0.02em' }}>{current.title}</h1>
-        <p style={{ fontSize: 17, lineHeight: 1.5, color: 'rgba(26,26,26,0.65)', marginBottom: 8 }}>{current.subtitle}</p>
-        {current.description && <p style={{ fontSize: 14, lineHeight: 1.5, color: 'rgba(26,26,26,0.45)', marginBottom: 24 }}>{current.description}</p>}
-        {current.hasInput && (
-          <div style={{ position: 'relative', marginBottom: 20 }}>
-            <input type={showKey ? 'text' : 'password'} className="input-field" placeholder="sk-ant-api03-..." value={apiKey} onChange={e => setApiKey(e.target.value)} style={{ paddingRight: 48, fontFamily: 'monospace', fontSize: 13 }} />
-            <button onClick={() => setShowKey(!showKey)} style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(26,26,26,0.4)' }}>
-              {showKey ? <EyeOff size={18} /> : <Eye size={18} />}
-            </button>
+    <div style={{ minHeight: '100dvh', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', background: 'linear-gradient(180deg, rgba(232,197,176,.35), var(--cream) 55%)' }}>
+      <div style={{ width: '100%', maxWidth: 1040, margin: '0 auto', padding: '28px 22px 36px', display: 'flex', flexDirection: 'column' }}>
+        <div className="row between">
+          <span className="brand"><span className="brand-mark">C</span>Cloré</span>
+          <div className="row" style={{ gap: 6 }}>
+            {[0, 1].map(i => <span key={i} style={{ width: i === step ? 22 : 6, height: 6, borderRadius: 3, background: i <= step ? 'var(--ink)' : 'rgba(26,26,26,.15)', transition: 'all .3s' }} />)}
           </div>
-        )}
-        <button className="btn-primary" onClick={() => step < steps.length - 1 ? setStep(step + 1) : onComplete(apiKey)} style={{ width: '100%', padding: '16px 24px', fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-          {current.cta} <ChevronRight size={18} />
-        </button>
-        {step === 2 && (
-          <button onClick={() => onComplete('')} style={{ width: '100%', marginTop: 12, padding: '14px 24px', background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(26,26,26,0.45)', fontSize: 14 }}>
-            Skip for now (limited AI features)
-          </button>
+        </div>
+
+        {step === 0 ? (
+          <div className="split" style={{ flex: 1, alignItems: 'center', paddingTop: 32, gridTemplateColumns: undefined }}>
+            <div style={{ animation: 'fadeUp .5s ease both' }}>
+              <p className="label">Your AI personal stylist</p>
+              <h1 className="serif" style={{ fontSize: 'clamp(40px, 7vw, 64px)', fontWeight: 700, lineHeight: 1.02, letterSpacing: '-0.03em', margin: '12px 0 16px' }}>Dress like the <i>main character.</i></h1>
+              <p style={{ fontSize: 17, color: 'var(--ink-2)', maxWidth: 460, marginBottom: 28 }}>Cloré knows your wardrobe and builds outfits from it — every morning, for every occasion.</p>
+              <div className="stack" style={{ maxWidth: 460, marginBottom: 30 }}>
+                {FEATURES.map(f => (
+                  <div key={f.title} className="row" style={{ alignItems: 'flex-start', gap: 14 }}>
+                    <div className="icon-btn" style={{ background: 'var(--paper)', color: 'var(--mink)' }}><f.icon size={18} /></div>
+                    <div><p style={{ fontWeight: 700 }}>{f.title}</p><p className="small muted">{f.text}</p></div>
+                  </div>
+                ))}
+              </div>
+              <button className="btn btn-primary" style={{ padding: '16px 28px', fontSize: 16 }} onClick={() => setStep(1)}>Get started <ChevronRight size={18} /></button>
+              <p className="small muted row" style={{ gap: 6, marginTop: 14 }}><Lock size={13} /> Free. No account. Your data never leaves your browser.</p>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, maxWidth: 420, width: '100%', justifySelf: 'center' }}>
+              {preview.map((i, k) => <ItemImage key={i.id} item={i} style={{ aspectRatio: '3/4', borderRadius: 16, transform: `translateY(${k % 3 === 1 ? 24 : 0}px)`, boxShadow: '0 10px 30px rgba(0,0,0,.08)' }} />)}
+            </div>
+          </div>
+        ) : (
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', maxWidth: 480, width: '100%', margin: '0 auto', paddingTop: 32, animation: 'fadeUp .4s ease both' }}>
+            <h1 className="serif" style={{ fontSize: 36, fontWeight: 700, lineHeight: 1.1, marginBottom: 10 }}>Let's set you up.</h1>
+            <p style={{ color: 'var(--ink-2)', marginBottom: 24 }}>You can explore with a sample wardrobe first, or start with an empty closet and add your own pieces.</p>
+            <label className="field" style={{ marginBottom: 22 }}><span>Your first name (optional)</span>
+              <input className="input" value={name} onChange={e => setName(e.target.value)} placeholder="So we can say good morning properly" autoFocus />
+            </label>
+            <button className="btn btn-primary btn-block" style={{ padding: 16 }} onClick={() => finish(false)}>Explore with the sample wardrobe</button>
+            <button className="btn btn-ghost btn-block" style={{ padding: 15, marginTop: 10 }} onClick={() => finish(true)}>Start with an empty closet</button>
+            <p className="small muted" style={{ marginTop: 18, textAlign: 'center' }}>Want the AI stylist? Add a free Groq key any time in Settings. Everything works without one.</p>
+          </div>
         )}
       </div>
     </div>
