@@ -2,7 +2,9 @@ node_modules/
 venv/
 venv311/
 dist/
+dev-dist/
 .env
+.env.*
 *.pyc
 __pycache__/
 .DS_Store
