@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { X, Shirt, Heart, Check, Wand2, Cpu, Sparkles } from 'lucide-react'
+import { X, Heart, Check, Wand2, Cpu, Sparkles } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { colorHex } from '../lib/colors.js'
+import GarmentArt from './GarmentArt.jsx'
 import { useStore } from '../lib/store.jsx'
 
 export function Sheet({ title, onClose, children, wide }) {
@@ -37,9 +38,7 @@ export function ItemImage({ item, className = '', style, children }) {
       {!failed && item?.imageUrl ? (
         <img src={item.imageUrl} alt={item.name} loading="lazy" onError={() => setFailed(true)} />
       ) : (
-        <div className="thumb-fallback" style={{ background: `${colorHex(item?.colors?.[0])}33` }}>
-          <Shirt size={28} strokeWidth={1.4} />
-        </div>
+        <div className="thumb-fallback"><GarmentArt item={item} /></div>
       )}
       {children}
     </div>

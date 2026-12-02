@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="400" viewBox="0 0 1280 400" role="img" aria-label="Cloré — your AI personal stylist">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7F4EF"/><stop offset="0.55" stop-color="#F3E6DB"/><stop offset="1" stop-color="#E8C5B0"/></linearGradient>
+ <radialGradient id="glow" cx="0.78" cy="0.45" r="0.5"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".7"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+ <filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#5a3c22" flood-opacity=".16"/></filter>
+</defs>
+<rect width="1280" height="400" rx="28" fill="url(#bg)"/>
+<rect width="1280" height="400" rx="28" fill="url(#glow)"/>
+<g font-family="'Playfair Display', Georgia, 'Times New Roman', serif">
+ <circle cx="104" cy="104" r="30" fill="#1A1A1A"/>
+ <text x="104" y="115" text-anchor="middle" font-size="32" font-style="italic" fill="#F7F4EF">C</text>
+ <text x="72" y="236" font-size="104" font-weight="700" font-style="italic" fill="#1A1A1A" letter-spacing="-3">Cloré</text>
+ <text x="76" y="288" font-size="27" fill="#4A3F35">Dress like the <tspan font-style="italic">main character.</tspan></text>
+</g>
+<g font-family="'DM Mono', ui-monospace, Menlo, monospace" font-size="13" letter-spacing="2.4" fill="#8B7355">
+ <text x="150" y="110">YOUR AI PERSONAL STYLIST</text>
+</g>
+<g font-family="'DM Sans', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600">
+ <rect x="76" y="318" width="118" height="32" rx="16" fill="#1A1A1A"/><text x="135" y="339" text-anchor="middle" fill="#F7F4EF">Outfits</text>
+ <rect x="204" y="318" width="132" height="32" rx="16" fill="#FFFFFF" fill-opacity=".75"/><text x="270" y="339" text-anchor="middle" fill="#1A1A1A">Should I buy it?</text>
+ <rect x="346" y="318" width="124" height="32" rx="16" fill="#FFFFFF" fill-opacity=".75"/><text x="408" y="339" text-anchor="middle" fill="#1A1A1A">Virtual try-on</text>
+</g>
+<g transform="translate(690 118)" filter="url(#sh)"><rect width="104" height="140" rx="18" fill="#EFE4D4"/><g transform="translate(-1 6) scale(1.06)"><path d="M33 16 L44 12 L50 30 L56 12 L67 16 L80 30 L84 96 L72 96 L68 46 L68 102 L32 102 L32 46 L28 96 L16 96 L20 30 Z" fill="#C19A6B" stroke="rgba(0,0,0,.18)" stroke-width="1"/></g></g>
+<g transform="translate(802 150)" filter="url(#sh)"><rect width="104" height="140" rx="18" fill="#E6E2DC"/><g transform="translate(-1 6) scale(1.06)"><path d="M34 18 L44 14 Q50 20 56 14 L66 18 L82 32 L74 44 L66 38 L66 98 L34 98 L34 38 L26 44 L18 32 Z" fill="#1F2A44" stroke="rgba(0,0,0,.18)" stroke-width="1"/></g></g>
+<g transform="translate(914 118)" filter="url(#sh)"><rect width="104" height="140" rx="18" fill="#F3ECDF"/><g transform="translate(-1 6) scale(1.06)"><path d="M40 12 L46 12 Q50 18 54 12 L60 12 L62 40 L58 48 L78 104 L22 104 L42 48 L38 40 Z" fill="#E9D8B8" stroke="rgba(0,0,0,.18)" stroke-width="1"/></g></g>
+<g transform="translate(1026 150)" filter="url(#sh)"><rect width="104" height="140" rx="18" fill="#E4E2E2"/><g transform="translate(-1 6) scale(1.06)"><path d="M30 14 L70 14 L74 104 L56 104 L50 46 L44 104 L26 104 Z" fill="#2E3A6B" stroke="rgba(0,0,0,.18)" stroke-width="1"/></g></g>
+<g transform="translate(1138 118)" filter="url(#sh)"><rect width="104" height="140" rx="18" fill="#E9E4DC"/><g transform="translate(-1 6) scale(1.06)"><path d="M12 70 Q14 54 28 52 L40 50 Q48 58 62 60 L82 64 Q92 68 90 80 L90 86 L12 86 Z" fill="#151515" stroke="rgba(0,0,0,.18)" stroke-width="1"/></g></g>
+
+</svg>
