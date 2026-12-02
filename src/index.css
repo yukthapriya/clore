@@ -129,7 +129,7 @@ textarea.input { resize: vertical; line-height: 1.55; }
 /* ---------- Media / items ---------- */
 .thumb { position: relative; overflow: hidden; border-radius: 12px; background: var(--sand); }
 .thumb img { width: 100%; height: 100%; object-fit: cover; }
-.thumb-fallback { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(26, 26, 26, 0.35); }
+.thumb-fallback { position: absolute; inset: 0; }
 
 .item-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 @media (min-width: 640px) { .item-grid { grid-template-columns: repeat(4, 1fr); } }
